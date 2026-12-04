@@ -1,7 +1,7 @@
 // swift-tools-version:6.0
 import PackageDescription
 
-let version = "9.0.2"
+let version = "9.0.3"
 let releaseURL = "https://github.com/thalesfp/ffmpegkit-apple/releases/download/\(version)"
 
 let package = Package(
@@ -14,42 +14,42 @@ let package = Package(
         .binaryTarget(
             name: "ffmpegkit",
             url: "\(releaseURL)/ffmpegkit.xcframework.zip",
-            checksum: "a75eaa65336477f9acceecd43a84eb644c115ec2fdaedec99dff100ef485c2ea"
+            checksum: "51360fbe28afa784c0bd2002356150ac28cdaceb6237e9e8b1b975472a2b0e67"
         ),
         .binaryTarget(
             name: "libavcodec",
             url: "\(releaseURL)/libavcodec.xcframework.zip",
-            checksum: "8b813e304e935f6023156dc46bd3ecece0aa77f2639632ad7f248608e7dd4b81"
+            checksum: "f8f54d765361345a7fb8d689acd470fdcc6d365d491ed99f6686ceb49562ecc7"
         ),
         .binaryTarget(
             name: "libavdevice",
             url: "\(releaseURL)/libavdevice.xcframework.zip",
-            checksum: "6f960217430f4dc5790c455502cdf86812365df815c853e86f916cdb303dde11"
+            checksum: "9aba82889aa749d184b6b8b7d35aa9390cabac32b0d72452d60eab639df0daa0"
         ),
         .binaryTarget(
             name: "libavfilter",
             url: "\(releaseURL)/libavfilter.xcframework.zip",
-            checksum: "ab69764d84541328dd3c046bc185009dd183106cdd10e27bba591e288785c1ad"
+            checksum: "308163a0f62c967a6f5711a806e617a20b9f8b546f9f39e691a1384f2b0ed389"
         ),
         .binaryTarget(
             name: "libavformat",
             url: "\(releaseURL)/libavformat.xcframework.zip",
-            checksum: "645d107738323adf02ea5002ace8e3156a14a911a9b7b900a93530673080999c"
+            checksum: "33b91b6e16ffcf3432eac77ade01d7f71910ad995ef367c8650683747cef0936"
         ),
         .binaryTarget(
             name: "libavutil",
             url: "\(releaseURL)/libavutil.xcframework.zip",
-            checksum: "f0fc2020647c9d7e0ab8596af1a8fd0886e3516752670fd82913b6e4f1406d8d"
+            checksum: "138089649462f004b16eec15eb5c63119af1f74adccf8b2badcbf45f154fff65"
         ),
         .binaryTarget(
             name: "libswresample",
             url: "\(releaseURL)/libswresample.xcframework.zip",
-            checksum: "364fcffbed386e956ee1c96bf656d3cd798d1429d0294de503e179ba9fca22e5"
+            checksum: "a2a62f420a59673efcecb6870671f8ff9678098088f78d6566e16e7dfecbd0d8"
         ),
         .binaryTarget(
             name: "libswscale",
             url: "\(releaseURL)/libswscale.xcframework.zip",
-            checksum: "ed937f90025d6ed5d796e3621cf353845076574af2a736e880c6e0a33a02c039"
+            checksum: "23a7ee7e1ae555a455585fc1157d32556fa5d35742400dbf316a9627548ef3a9"
         )
     ]
 )
