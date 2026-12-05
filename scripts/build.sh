@@ -3,6 +3,7 @@
 set -euo pipefail
 
 FFMPEG_KIT_NEXT_TAG="v9.0.2"
+FFMPEG_TAG="n9.0.3"
 IOS_TARGET="18.0"
 TVOS_TARGET="18.0"
 MACOS_TARGET="15.0"
@@ -27,6 +28,10 @@ cd "$src"
 # OpenSSL 3 rejects TLS 1.0/1.1 servers at its default security level; GnuTLS in the previous FFmpegKit accepted them.
 sed -i 's|  no-tests \\|  no-tests \\\n  -DOPENSSL_TLS_SECURITY_LEVEL=0 \\|' scripts/apple/openssl.sh
 grep -q 'OPENSSL_TLS_SECURITY_LEVEL=0' scripts/apple/openssl.sh || { echo "openssl.sh patch did not apply"; exit 1; }
+
+# FFmpeg 9.0.2 libavformat/http.c retries a body with no length that the server closes cleanly, about 16 s of waits on a server
+# that ignores Range. 9.0.3 reads that close as the end. FFmpegKitNext has no tag with 9.0.3, so its FFmpeg tag is replaced.
+sed -i "/^  ffmpeg)\$/,/;;/ s|SOURCE_ID=\".*\"|SOURCE_ID=\"$FFMPEG_TAG\"|" scripts/source.sh
 
 # FFmpeg 9.0 verifies TLS certificates by default; FFmpeg 8.1 did not. Upstream skips its own download when src/ffmpeg exists
 # and checks only that HEAD is the expected tag, so the patch goes into a clone made here.
