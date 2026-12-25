@@ -29,6 +29,17 @@ cd "$src"
 sed -i 's|  no-tests \\|  no-tests \\\n  -DOPENSSL_TLS_SECURITY_LEVEL=0 \\|' scripts/apple/openssl.sh
 grep -q 'OPENSSL_TLS_SECURITY_LEVEL=0' scripts/apple/openssl.sh || { echo "openssl.sh patch did not apply"; exit 1; }
 
+# OpenSSL's SM2, SM3 and SM4 are the Chinese national algorithms (RFC 8998), which OpenSSL does not offer by default, and FFmpeg has no QUIC input.
+# Without them libavformat is 0.7 MB smaller per architecture; SM2's table alone is 0.5 MB.
+sed -i 's|  no-tests \\|  no-tests \\\n  no-sm2 no-sm3 no-sm4 no-quic \\|' scripts/apple/openssl.sh
+grep -q 'no-sm2 no-sm3 no-sm4 no-quic' scripts/apple/openssl.sh || { echo "openssl.sh size patch did not apply"; exit 1; }
+
+# The upstream script has no option for FFmpeg components. configure reads its options in order, so the list goes last.
+FFMPEG_COMPONENT_OPTIONS="$("$scripts/ffmpeg-components.sh" | tr '\n' ' ')"
+export FFMPEG_COMPONENT_OPTIONS
+sed -i 's|^  \${CONFIGURE_POSTFIX} 1>>|  ${CONFIGURE_POSTFIX} ${FFMPEG_COMPONENT_OPTIONS} 1>>|' scripts/apple/ffmpeg.sh
+grep -q 'FFMPEG_COMPONENT_OPTIONS' scripts/apple/ffmpeg.sh || { echo "ffmpeg.sh component patch did not apply"; exit 1; }
+
 # FFmpeg 9.0.2 libavformat/http.c retries a body with no length that the server closes cleanly, about 16 s of waits on a server
 # that ignores Range. 9.0.3 reads that close as the end. FFmpegKitNext has no tag with 9.0.3, so its FFmpeg tag is replaced.
 sed -i "/^  ffmpeg)\$/,/;;/ s|SOURCE_ID=\".*\"|SOURCE_ID=\"$FFMPEG_TAG\"|" scripts/source.sh
@@ -56,5 +67,9 @@ git clone --depth 1 --branch "$ffmpeg_tag" "$ffmpeg_url" src/ffmpeg
 
 # Upstream ffmpeg.sh resets some FFmpeg source files before each architecture (scripts/apple/ffmpeg.sh:578-581).
 "$scripts/patch-tls-verify.sh" --check src/ffmpeg/libavformat/tls.h
+
+for header in prebuilt/apple-*/ffmpeg/include/config_components.h; do
+  "$scripts/ffmpeg-components.sh" --check "$header"
+done
 
 bash "$scripts/merge-xcframeworks.sh" "$src/prebuilt" "$out"
